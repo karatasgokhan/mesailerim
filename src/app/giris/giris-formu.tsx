@@ -1,69 +1,59 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-
-type Durum = "bos" | "gonderiliyor" | "gonderildi" | "hata";
+import { Alan, AnaButon, HataMesaji, MetinLink } from "@/components/ui";
 
 export function GirisFormu() {
-  const [email, setEmail] = useState("");
-  const [durum, setDurum] = useState<Durum>("bos");
+  const router = useRouter();
+  const [hata, setHata] = useState<string | null>(null);
+  const [bekliyor, setBekliyor] = useState(false);
 
   async function gonder(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setDurum("gonderiliyor");
-    const { error } = await authClient.signIn.magicLink({
-      email,
-      callbackURL: "/panel",
-      errorCallbackURL: "/giris?hata=1",
+    const form = new FormData(e.currentTarget);
+    setBekliyor(true);
+    setHata(null);
+    const { error } = await authClient.signIn.username({
+      username: String(form.get("kullaniciAdi")).trim(),
+      password: String(form.get("parola")),
     });
-    setDurum(error ? "hata" : "gonderildi");
-  }
-
-  if (durum === "gonderildi") {
-    return (
-      <div className="rounded-2xl bg-emerald-50 p-5 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
-        <p className="text-lg font-medium">E-postanı kontrol et</p>
-        <p className="mt-1">
-          <strong>{email}</strong> adresine bir giriş bağlantısı gönderdik.
-          Bağlantı 15 dakika geçerli.
-        </p>
-      </div>
-    );
+    if (error) {
+      setHata(
+        error.status === 429
+          ? "Çok fazla deneme yaptın. Bir dakika bekleyip tekrar dene."
+          : "Kullanıcı adı ya da parola hatalı.",
+      );
+      setBekliyor(false);
+      return;
+    }
+    router.replace("/panel");
   }
 
   return (
-    <form onSubmit={gonder} className="flex flex-col gap-3">
-      <label htmlFor="email" className="text-base font-medium">
-        E-posta adresin
-      </label>
-      <input
-        id="email"
-        type="email"
-        required
-        autoComplete="email"
-        inputMode="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="h-14 rounded-xl border border-zinc-300 bg-white px-4 text-lg outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100"
-        placeholder="ornek@eposta.com"
+    <form onSubmit={gonder} className="flex flex-col gap-4">
+      {hata && <HataMesaji>{hata}</HataMesaji>}
+      <Alan
+        etiket="Kullanıcı adı"
+        name="kullaniciAdi"
+        autoComplete="username"
+        autoCapitalize="none"
+        autoCorrect="off"
       />
-      <button
-        type="submit"
-        disabled={durum === "gonderiliyor"}
-        className="h-14 rounded-xl bg-zinc-900 text-lg font-semibold text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
-      >
-        {durum === "gonderiliyor" ? "Gönderiliyor…" : "Giriş bağlantısı gönder"}
-      </button>
-      {durum === "hata" && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
-          Bağlantı gönderilemedi. Biraz bekleyip tekrar dene.
-        </p>
-      )}
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Parola yok. E-posta adresin yalnızca giriş bağlantısı göndermek ve
-        hesabını tanımak için kullanılır.
-      </p>
+      <Alan
+        etiket="Parola"
+        name="parola"
+        type="password"
+        autoComplete="current-password"
+      />
+      <AnaButon type="submit" disabled={bekliyor}>
+        {bekliyor ? "Giriş yapılıyor…" : "Giriş yap"}
+      </AnaButon>
+      <div className="flex flex-col items-start">
+        <MetinLink href="/kayit">Hesabın yok mu? Hesap oluştur</MetinLink>
+        <MetinLink href="/parola-sifirla">Parolamı unuttum</MetinLink>
+      </div>
     </form>
   );
 }

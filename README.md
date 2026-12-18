@@ -11,7 +11,7 @@ cp .env.example .env.local # BETTER_AUTH_SECRET'ı doldur
 pnpm dev
 ```
 
-Uygulama http://localhost:3000 adresinde açılır. `RESEND_API_KEY` boşsa giriş bağlantısı e-posta yerine konsola yazılır.
+Uygulama http://localhost:3000 adresinde açılır. Giriş hız sınırları yalnızca üretim modunda (`pnpm build && pnpm start` ya da Docker) etkindir.
 
 ## Veritabanı
 
@@ -22,6 +22,10 @@ pnpm db:generate --name <aciklama>
 ```
 
 Migration'lar `drizzle/` klasöründe tutulur ve sunucu her başladığında otomatik uygulanır (`src/instrumentation.ts`).
+
+## Giriş
+
+Kullanıcı adı + parola. E-posta ya da telefon toplanmaz. Kayıtta kullanıcıya bir kez kurtarma kodu gösterilir; parolasını unutan kullanıcı bu kodla yeni parola belirler ve yeni bir kod alır. Better Auth e-posta alanını zorunlu tuttuğu için her hesaba `<uuid>@kullanici.invalid` biçiminde, dışarıya kapalı bir iç adres verilir.
 
 ## Ortam değişkenleri (yayın)
 

@@ -12,7 +12,8 @@ async function Icerik() {
   return (
     <>
       <p className="text-zinc-600 dark:text-zinc-400">
-        {session.user.email} olarak giriş yaptın.
+        {session.user.displayUsername ?? session.user.username} olarak giriş
+        yaptın.
       </p>
       <p className="rounded-xl bg-zinc-100 p-4 dark:bg-zinc-900">
         Mesai girişi çok yakında burada olacak.

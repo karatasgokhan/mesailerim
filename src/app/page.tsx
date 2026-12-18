@@ -8,10 +8,16 @@ export default function Home() {
         Mesai saatlerini gir, fazla mesaini takip et.
       </p>
       <Link
-        href="/panel"
+        href="/kayit"
         className="flex h-14 items-center justify-center rounded-xl bg-zinc-900 text-lg font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900"
       >
-        Başla
+        Hesap oluştur
+      </Link>
+      <Link
+        href="/giris"
+        className="flex h-14 items-center justify-center rounded-xl border border-zinc-300 text-lg font-semibold dark:border-zinc-700"
+      >
+        Giriş yap
       </Link>
     </main>
   );
