@@ -1,0 +1,9 @@
+#!/bin/sh
+# main dalına doğrudan push'u engeller; değişiklikler PR ile gelir.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "main dalına doğrudan push yapılamaz. Bir dal açıp PR gönder." >&2
+    exit 1
+  fi
+done
+exit 0

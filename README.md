@@ -28,3 +28,5 @@ Coolify, depodaki `Dockerfile` ile imajı oluşturur. Container 3000 portunu din
 ## Katkı
 
 `main` dalına doğrudan push yapılmaz; her değişiklik bir PR ile gelir ve CI geçmeden birleştirilmez.
+
+Gizli depoda GitHub dal koruması ücretsiz planda açık olmadığı için bu kural yerelde uygulanır: `pnpm install`, `.githooks/pre-push` hook'unu etkinleştirir ve bu hook `main`'e push'u reddeder.
