@@ -64,7 +64,8 @@ export default function AydinlatmaSayfasi() {
           </li>
           <li>
             <strong>Oturum bilgisi:</strong> giriş yaptığını hatırlamak için
-            tarayıcına bir oturum çerezi yerleştirilir.
+            tarayıcına bir oturum çerezi yerleştirilir. Tema tercihin
+            (açık/koyu) yalnızca kendi cihazında saklanır, bize gönderilmez.
           </li>
         </ul>
         <p>

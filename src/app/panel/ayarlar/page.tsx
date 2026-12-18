@@ -1,6 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AyrilincaSifirla } from "@/components/ayrilinca-sifirla";
+import { TemaSecici } from "@/components/tema-secici";
 import { MetinLink } from "@/components/ui";
 import { sayiYaz } from "@/lib/ayarlar";
 import { ayarlariGetir } from "@/lib/mesai-sorgular";
@@ -34,6 +36,11 @@ async function Icerik() {
       </section>
 
       <section className="flex flex-col gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+        <h2 className="text-xl font-semibold">Görünüm</h2>
+        <TemaSecici />
+      </section>
+
+      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
         <h2 className="text-xl font-semibold">Hesap</h2>
         <div className="flex items-center justify-between gap-3">
           <span className="text-zinc-600 dark:text-zinc-400">
@@ -44,9 +51,12 @@ async function Icerik() {
         <MetinLink href="/aydinlatma">
           Kişisel verilerin (aydınlatma metni)
         </MetinLink>
-        <MetinLink href="/panel/ayarlar/hesabi-sil">
+        <Link
+          href="/panel/ayarlar/hesabi-sil"
+          className="py-2 font-medium text-red-700 underline underline-offset-4 dark:text-red-400"
+        >
           Hesabımı ve tüm verilerimi sil
-        </MetinLink>
+        </Link>
       </section>
     </>
   );
