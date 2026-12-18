@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 
@@ -10,6 +10,18 @@ const geistSans = Geist({
 export const metadata: Metadata = {
   title: "mesailerim",
   description: "Mesai saatlerini gir, fazla mesaini takip et.",
+  appleWebApp: {
+    capable: true,
+    title: "mesailerim",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#18181b" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

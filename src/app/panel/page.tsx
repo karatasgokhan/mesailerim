@@ -16,7 +16,6 @@ import { kayitlariGetir, sablonlariGetir } from "@/lib/mesai-sorgular";
 import { getSession } from "@/lib/session";
 import { tatilBilgisi } from "@/lib/tatiller";
 import { redirect } from "next/navigation";
-import { CikisButonu } from "./cikis-butonu";
 import { HizliEkle } from "./hizli-ekle";
 
 export const metadata = { title: "Kayıtlar · mesailerim" };
@@ -149,13 +148,6 @@ async function Icerik({ searchParams }: PageProps<"/panel">) {
           ))}
         </ol>
       )}
-
-      <div className="mt-6 flex items-center justify-between gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <span className="text-zinc-600 dark:text-zinc-400">
-          {session.user.displayUsername ?? session.user.username}
-        </span>
-        <CikisButonu />
-      </div>
     </>
   );
 }

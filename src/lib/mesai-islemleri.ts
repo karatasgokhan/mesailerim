@@ -4,7 +4,8 @@ import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { entries, shiftTemplates } from "@/db/schema";
+import { entries, settings, shiftTemplates } from "@/db/schema";
+import { ayarlarDogrula } from "./ayarlar";
 import {
   bugun,
   notTemizle,
@@ -191,4 +192,43 @@ export async function sablondanEkle(
   });
   yenile();
   return { mesaj: `Bugüne "${sablon.name}" kaydı eklendi.` };
+}
+
+export type AyarSonucu =
+  | { hata: string; alanlar: Record<string, string> }
+  | { kaydedildi: true }
+  | null;
+
+export async function ayarlariKaydet(
+  _: AyarSonucu,
+  form: FormData,
+): Promise<AyarSonucu> {
+  const userId = await oturumluKullanici();
+  const alanlar = alanlariAl(form, [
+    "esik",
+    "fazlaMesai",
+    "haftaTatili",
+    "resmiTatil",
+    "tatilGunu",
+    "ucret",
+  ]);
+  const sonuc = ayarlarDogrula(alanlar);
+  if ("hata" in sonuc) return { hata: sonuc.hata, alanlar };
+
+  const { ayarlar, saatUcreti } = sonuc;
+  const veri = {
+    weeklyThresholdMinutes: ayarlar.haftalikEsikDakika,
+    overtimeMultiplier: ayarlar.fazlaMesaiCarpani,
+    weeklyRestMultiplier: ayarlar.haftaTatiliCarpani,
+    holidayMultiplier: ayarlar.resmiTatilCarpani,
+    weeklyRestDay: ayarlar.haftaTatiliGunu,
+    hourlyWage: saatUcreti,
+  };
+  await db
+    .insert(settings)
+    .values({ userId, ...veri })
+    .onConflictDoUpdate({ target: settings.userId, set: veri });
+
+  yenile();
+  return { kaydedildi: true };
 }
