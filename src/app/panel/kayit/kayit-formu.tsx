@@ -1,13 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Alan, AnaButon, HataMesaji } from "@/components/ui";
+import { Alan, AnaButon, HataMesaji, Kisayol } from "@/components/ui";
 import {
   VardiyaAlanlari,
   type VardiyaDegerleri,
 } from "@/components/vardiya-alanlari";
 import { kayitKaydet } from "@/lib/mesai-islemleri";
-import { NOT_EN_UZUN } from "@/lib/mesai";
+import { bugun, gunEkle, NOT_EN_UZUN } from "@/lib/mesai";
 
 export type SablonOzeti = { id: string; ad: string } & VardiyaDegerleri;
 
@@ -23,6 +23,9 @@ export function KayitFormu({
   const [sonuc, eylem, bekliyor] = useActionState(kayitKaydet, null);
   const [vardiya, setVardiya] = useState<VardiyaDegerleri>(baslangicDegerleri);
   const onceki = sonuc?.alanlar;
+  const [tarih, setTarih] = useState(baslangicDegerleri.tarih);
+  const bugunTarih = bugun();
+  const dun = gunEkle(bugunTarih, -1);
 
   return (
     <form action={eylem} className="flex flex-col gap-4">
@@ -59,8 +62,24 @@ export function KayitFormu({
         etiket="Tarih"
         name="tarih"
         type="date"
-        defaultValue={onceki?.tarih ?? baslangicDegerleri.tarih}
+        value={tarih}
+        onChange={(e) => setTarih(e.target.value)}
       />
+      <div
+        className="-mt-2 flex gap-2"
+        role="group"
+        aria-label="Hazır tarihler"
+      >
+        <Kisayol
+          secili={tarih === bugunTarih}
+          onClick={() => setTarih(bugunTarih)}
+        >
+          Bugün
+        </Kisayol>
+        <Kisayol secili={tarih === dun} onClick={() => setTarih(dun)}>
+          Dün
+        </Kisayol>
+      </div>
       <VardiyaAlanlari degerler={vardiya} degistir={setVardiya} />
       <Alan
         etiket="Not (isteğe bağlı)"

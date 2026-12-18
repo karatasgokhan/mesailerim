@@ -49,3 +49,18 @@ export function MetinLink({
     </Link>
   );
 }
+
+/** Bir alanı tek dokunuşla dolduran küçük yuvarlak düğme. */
+export function Kisayol({
+  secili,
+  ...props
+}: { secili?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-pressed={secili}
+      className="h-10 rounded-full border border-zinc-300 px-4 text-sm font-medium aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:border-zinc-700 dark:aria-pressed:border-zinc-100 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900"
+      {...props}
+    />
+  );
+}

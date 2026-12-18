@@ -9,6 +9,7 @@ import {
   date,
   smallint,
   varchar,
+  numeric,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
@@ -144,3 +145,38 @@ export const shiftTemplates = pgTable(
   },
   (table) => [index("shift_templates_user_idx").on(table.userId)],
 );
+
+// Kullanıcının hesap ayarları. Satır yoksa varsayılanlar kullanılır.
+export const settings = pgTable("settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  weeklyThresholdMinutes: smallint("weekly_threshold_minutes").notNull(),
+  overtimeMultiplier: numeric("overtime_multiplier", {
+    precision: 4,
+    scale: 2,
+    mode: "number",
+  }).notNull(),
+  weeklyRestMultiplier: numeric("weekly_rest_multiplier", {
+    precision: 4,
+    scale: 2,
+    mode: "number",
+  }).notNull(),
+  holidayMultiplier: numeric("holiday_multiplier", {
+    precision: 4,
+    scale: 2,
+    mode: "number",
+  }).notNull(),
+  /** 0 = pazar … 6 = cumartesi */
+  weeklyRestDay: smallint("weekly_rest_day").notNull(),
+  /** Brüt saat ücreti (TL); boşsa kazanç gösterilmez. */
+  hourlyWage: numeric("hourly_wage", {
+    precision: 10,
+    scale: 2,
+    mode: "number",
+  }),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});

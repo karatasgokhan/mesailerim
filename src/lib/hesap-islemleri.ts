@@ -2,10 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { APIError } from "better-auth/api";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { account, user } from "@/db/schema";
 import { auth } from "./auth";
 import { kullaniciAdiHatasi, parolaHatasi } from "./dogrulama";
 import { hizSiniriOlustur } from "./hiz-siniri";
@@ -19,6 +20,7 @@ export type IslemSonucu =
 const kayitSiniri = hizSiniriOlustur(60 * 60 * 1000, 5); // IP başına saatte 5 kayıt
 const sifirlamaIpSiniri = hizSiniriOlustur(15 * 60 * 1000, 10);
 const sifirlamaAdSiniri = hizSiniriOlustur(15 * 60 * 1000, 5);
+const silmeSiniri = hizSiniriOlustur(15 * 60 * 1000, 5); // kullanıcı başına
 
 const COK_DENEME = "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.";
 
@@ -128,4 +130,44 @@ export async function parolaSifirla(
     headers: h,
   });
   return { kod: yeniKod };
+}
+
+export type SilmeSonucu = { hata: string } | null;
+
+/** Parolayı doğrulayıp kullanıcıyı ve bütün verilerini kalıcı olarak siler. */
+export async function hesabiSil(
+  _: SilmeSonucu,
+  form: FormData,
+): Promise<SilmeSonucu> {
+  const h = await headers();
+  const session = await auth.api.getSession({ headers: h });
+  if (!session) redirect("/giris");
+  const userId = session.user.id;
+
+  if (form.get("onay") !== "evet") {
+    return { hata: "Silmeyi onaylamak için kutucuğu işaretle." };
+  }
+  if (!silmeSiniri(userId)) return { hata: COK_DENEME };
+
+  const [hesap] = await db
+    .select({ password: account.password })
+    .from(account)
+    .where(
+      and(eq(account.userId, userId), eq(account.providerId, "credential")),
+    )
+    .limit(1);
+  const ctx = await auth.$context;
+  const dogru =
+    !!hesap?.password &&
+    (await ctx.password.verify({
+      hash: hesap.password,
+      password: String(form.get("parola") ?? ""),
+    }));
+  if (!dogru) return { hata: "Parola hatalı." };
+
+  // Önce çerezi temizle, sonra kullanıcıyı sil; oturum, hesap, kayıtlar,
+  // şablonlar ve ayarlar veritabanında zincirleme silinir.
+  await auth.api.signOut({ headers: h });
+  await db.delete(user).where(eq(user.id, userId));
+  redirect("/hesap-silindi");
 }

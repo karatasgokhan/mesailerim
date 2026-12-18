@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { ParolaAlani } from "@/components/parola-alani";
 import { Alan, AnaButon, HataMesaji, MetinLink } from "@/components/ui";
 
 export function GirisFormu() {
@@ -41,10 +42,9 @@ export function GirisFormu() {
         autoCapitalize="none"
         autoCorrect="off"
       />
-      <Alan
+      <ParolaAlani
         etiket="Parola"
         name="parola"
-        type="password"
         autoComplete="current-password"
       />
       <AnaButon type="submit" disabled={bekliyor}>

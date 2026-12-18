@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { parolaSifirla } from "@/lib/hesap-islemleri";
 import { KurtarmaKoduKarti } from "@/components/kurtarma-kodu-karti";
+import { ParolaAlani } from "@/components/parola-alani";
 import { Alan, AnaButon, HataMesaji, MetinLink } from "@/components/ui";
 
 export function SifirlamaFormu() {
@@ -39,17 +40,15 @@ export function SifirlamaFormu() {
         autoCorrect="off"
         placeholder="XXXX-XXXX-XXXX"
       />
-      <Alan
+      <ParolaAlani
         etiket="Yeni parola"
         name="parola"
-        type="password"
         autoComplete="new-password"
         minLength={8}
       />
-      <Alan
+      <ParolaAlani
         etiket="Yeni parola (tekrar)"
         name="parolaTekrar"
-        type="password"
         autoComplete="new-password"
         minLength={8}
       />

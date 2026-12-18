@@ -6,7 +6,7 @@ import {
   haftaBasi,
   toplamDakika,
   ucreteEsasDakika,
-  VARSAYILAN_AYARLAR,
+  type Ayarlar,
   type Dokum,
 } from "@/lib/hesap";
 import {
@@ -18,13 +18,12 @@ import {
   sureYaz,
   tarihYaz,
 } from "@/lib/mesai";
-import { kayitlariGetir } from "@/lib/mesai-sorgular";
+import { GUNLER, sayiYaz, tlYaz } from "@/lib/ayarlar";
+import { ayarlariGetir, kayitlariGetir } from "@/lib/mesai-sorgular";
 import { oturumluKullanici } from "@/lib/session";
 import { DINI_BAYRAM_YILLARI, tatilBilgisi } from "@/lib/tatiller";
 
 export const metadata = { title: "Özet · mesailerim" };
-
-const ayarlar = VARSAYILAN_AYARLAR;
 
 function kisaTarih(tarih: string) {
   return new Intl.DateTimeFormat("tr-TR", {
@@ -59,28 +58,41 @@ function Satir({
   );
 }
 
-function DokumListesi({ d }: { d: Dokum }) {
+function DokumListesi({
+  d,
+  ayarlar,
+  saatUcreti,
+}: {
+  d: Dokum;
+  ayarlar: Ayarlar;
+  saatUcreti: number | null;
+}) {
+  const esas = ucreteEsasDakika(d, ayarlar);
   return (
     <dl className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
       <Satir etiket="Toplam çalışma" dakika={toplamDakika(d)} vurgu />
       <Satir etiket="Normal" dakika={d.normal} />
       <Satir
-        etiket={`Fazla mesai (×${String(ayarlar.fazlaMesaiCarpani).replace(".", ",")})`}
+        etiket={`Fazla mesai (×${sayiYaz(ayarlar.fazlaMesaiCarpani)})`}
         dakika={d.fazlaMesai}
       />
       <Satir
-        etiket={`Hafta tatilinde (×${String(ayarlar.haftaTatiliCarpani).replace(".", ",")})`}
+        etiket={`Hafta tatilinde (×${sayiYaz(ayarlar.haftaTatiliCarpani)})`}
         dakika={d.haftaTatili}
       />
       <Satir
-        etiket={`Resmi tatilde (×${String(ayarlar.resmiTatilCarpani).replace(".", ",")})`}
+        etiket={`Resmi tatilde (×${sayiYaz(ayarlar.resmiTatilCarpani)})`}
         dakika={d.resmiTatil}
       />
-      <Satir
-        etiket="Ücrete esas süre"
-        dakika={ucreteEsasDakika(d, ayarlar)}
-        vurgu
-      />
+      <Satir etiket="Ücrete esas süre" dakika={esas} vurgu />
+      {saatUcreti !== null && (
+        <div className="flex items-baseline justify-between gap-3 py-2">
+          <dt className="font-semibold">Tahmini brüt kazanç</dt>
+          <dd className="text-lg font-semibold tabular-nums">
+            {tlYaz((esas / 60) * saatUcreti)}
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -97,11 +109,10 @@ async function Icerik({ searchParams }: PageProps<"/panel/ozet">) {
   // Ayın ilk ve son haftasının tamamı gerekir; önceki gece vardiyası için bir gün daha.
   const ilkHafta = haftaBasi(ilk);
   const sonHafta = haftaBasi(son);
-  const kayitlar = await kayitlariGetir(
-    userId,
-    gunEkle(ilkHafta, -1),
-    gunEkle(sonHafta, 6),
-  );
+  const [kayitlar, { ayarlar, saatUcreti }] = await Promise.all([
+    kayitlariGetir(userId, gunEkle(ilkHafta, -1), gunEkle(sonHafta, 6)),
+    ayarlariGetir(userId),
+  ]);
   const gunler = gunlukDokum(kayitlar, ayarlar);
   const ayToplami = aralikToplami(gunler, ilk, son);
 
@@ -136,7 +147,7 @@ async function Icerik({ searchParams }: PageProps<"/panel/ozet">) {
       </nav>
 
       <section className="rounded-xl border border-zinc-200 px-4 py-2 dark:border-zinc-800">
-        <DokumListesi d={ayToplami} />
+        <DokumListesi d={ayToplami} ayarlar={ayarlar} saatUcreti={saatUcreti} />
       </section>
 
       <section className="flex flex-col gap-2">
@@ -199,10 +210,17 @@ async function Icerik({ searchParams }: PageProps<"/panel/ozet">) {
       </section>
 
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Hesap kuralı: haftalık 45 saati aşan çalışma fazla mesai sayılır. Pazar
+        Hesap kuralı: haftalık {sayiYaz(ayarlar.haftalikEsikDakika / 60)} saati
+        aşan çalışma fazla mesai sayılır. {GUNLER[ayarlar.haftaTatiliGunu]}{" "}
         hafta tatili kabul edilir. Tatilde çalışılan süre kendi çarpanıyla
-        hesaplanır ve 45 saate eklenmez. Ücrete esas süre, çarpanlar uygulanmış
-        toplamdır. Sonuçlar bilgi amaçlıdır; bordronla karşılaştır.
+        hesaplanır ve haftalık süreye eklenmez. Ücrete esas süre, çarpanlar
+        uygulanmış toplamdır. Sonuçlar bilgi amaçlıdır; bordronla karşılaştır.{" "}
+        <Link
+          href="/panel/ayarlar"
+          className="font-medium underline underline-offset-4"
+        >
+          Ayarları değiştir
+        </Link>
       </p>
     </>
   );

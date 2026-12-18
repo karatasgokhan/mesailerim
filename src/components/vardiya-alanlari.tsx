@@ -1,4 +1,4 @@
-import { Alan } from "@/components/ui";
+import { Alan, Kisayol } from "@/components/ui";
 import { netDakika, sureYaz, vardiyaDogrula } from "@/lib/mesai";
 
 export type VardiyaDegerleri = {
@@ -47,6 +47,21 @@ export function VardiyaAlanlari({
         value={degerler.mola}
         onChange={(e) => degistir({ ...degerler, mola: e.target.value })}
       />
+      <div
+        className="-mt-2 flex gap-2"
+        role="group"
+        aria-label="Hazır mola süreleri"
+      >
+        {["0", "30", "45", "60"].map((dk) => (
+          <Kisayol
+            key={dk}
+            secili={degerler.mola === dk}
+            onClick={() => degistir({ ...degerler, mola: dk })}
+          >
+            {dk === "0" ? "Yok" : `${dk} dk`}
+          </Kisayol>
+        ))}
+      </div>
       <p className="-mt-1 text-zinc-600 dark:text-zinc-400" aria-live="polite">
         {"vardiya" in sonuc ? (
           <>

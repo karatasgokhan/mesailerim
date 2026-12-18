@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { kayitOl } from "@/lib/hesap-islemleri";
 import { KurtarmaKoduKarti } from "@/components/kurtarma-kodu-karti";
+import { ParolaAlani } from "@/components/parola-alani";
 import { Alan, AnaButon, HataMesaji, MetinLink } from "@/components/ui";
 
 export function KayitFormu() {
@@ -36,17 +38,15 @@ export function KayitFormu() {
         3-30 karakter. Harf, rakam, nokta ve alt çizgi. Türkçe karakter
         kullanma.
       </p>
-      <Alan
+      <ParolaAlani
         etiket="Parola"
         name="parola"
-        type="password"
         autoComplete="new-password"
         minLength={8}
       />
-      <Alan
+      <ParolaAlani
         etiket="Parola (tekrar)"
         name="parolaTekrar"
-        type="password"
         autoComplete="new-password"
         minLength={8}
       />
@@ -55,7 +55,14 @@ export function KayitFormu() {
       </AnaButon>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         E-posta ya da telefon istemiyoruz. Parolanı unutursan hesabına, kayıttan
-        sonra göstereceğimiz kurtarma koduyla dönebilirsin.
+        sonra göstereceğimiz kurtarma koduyla dönebilirsin. Hesap oluşturarak{" "}
+        <Link
+          href="/aydinlatma"
+          className="font-medium underline underline-offset-4"
+        >
+          aydınlatma metnini
+        </Link>{" "}
+        okuduğunu kabul edersin.
       </p>
       <MetinLink href="/giris">Zaten hesabın var mı? Giriş yap</MetinLink>
     </form>

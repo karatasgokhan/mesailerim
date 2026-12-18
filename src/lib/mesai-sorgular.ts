@@ -1,6 +1,10 @@
 import { and, asc, between, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { entries, shiftTemplates } from "@/db/schema";
+import { entries, settings, shiftTemplates } from "@/db/schema";
+import {
+  VARSAYILAN_KULLANICI_AYARLARI,
+  type KullaniciAyarlari,
+} from "./ayarlar";
 import { saatYaz, uuidMi } from "./mesai";
 
 // Bütün sorgular kullanıcı kimliğiyle sınırlıdır; kimse başkasının kaydını göremez.
@@ -51,4 +55,25 @@ export async function sablonOzetleri(userId: string) {
     bitis: saatYaz(s.endMinute),
     mola: String(s.breakMinutes),
   }));
+}
+
+export async function ayarlariGetir(
+  userId: string,
+): Promise<KullaniciAyarlari> {
+  const [satir] = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.userId, userId))
+    .limit(1);
+  if (!satir) return VARSAYILAN_KULLANICI_AYARLARI;
+  return {
+    ayarlar: {
+      haftalikEsikDakika: satir.weeklyThresholdMinutes,
+      fazlaMesaiCarpani: satir.overtimeMultiplier,
+      haftaTatiliCarpani: satir.weeklyRestMultiplier,
+      resmiTatilCarpani: satir.holidayMultiplier,
+      haftaTatiliGunu: satir.weeklyRestDay,
+    },
+    saatUcreti: satir.hourlyWage,
+  };
 }
