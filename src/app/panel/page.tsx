@@ -14,6 +14,7 @@ import {
 } from "@/lib/mesai";
 import { kayitlariGetir, sablonlariGetir } from "@/lib/mesai-sorgular";
 import { getSession } from "@/lib/session";
+import { tatilBilgisi } from "@/lib/tatiller";
 import { redirect } from "next/navigation";
 import { CikisButonu } from "./cikis-butonu";
 import { HizliEkle } from "./hizli-ekle";
@@ -107,6 +108,12 @@ async function Icerik({ searchParams }: PageProps<"/panel">) {
             <li key={tarih} className="flex flex-col gap-1.5">
               <h3 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                 {tarihYaz(tarih)}
+                {tatilBilgisi(tarih) && (
+                  <span className="text-amber-700 dark:text-amber-400">
+                    {" "}
+                    · {tatilBilgisi(tarih)!.ad}
+                  </span>
+                )}
               </h3>
               <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
                 {gunKayitlari.map((k) => (
