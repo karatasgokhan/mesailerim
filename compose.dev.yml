@@ -1,0 +1,15 @@
+# Yalnızca yerel geliştirme için PostgreSQL. Yayında sunucudaki ortak PostgreSQL kullanılır.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mesailerim
+      POSTGRES_USER: mesailerim
+      POSTGRES_PASSWORD: mesailerim_yerel
+    ports:
+      - "5435:5432"
+    volumes:
+      - mesailerim-db:/var/lib/postgresql/data
+
+volumes:
+  mesailerim-db:
