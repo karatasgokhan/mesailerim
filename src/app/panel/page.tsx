@@ -1,34 +1,164 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
+import { AyrilincaSifirla } from "@/components/ayrilinca-sifirla";
+import Link from "next/link";
+import {
+  ayAraligi,
+  ayKaydir,
+  ayYaz,
+  bugun,
+  geceyeTasar,
+  netDakika,
+  saatYaz,
+  sureYaz,
+  tarihYaz,
+} from "@/lib/mesai";
+import { kayitlariGetir, sablonlariGetir } from "@/lib/mesai-sorgular";
 import { getSession } from "@/lib/session";
+import { redirect } from "next/navigation";
 import { CikisButonu } from "./cikis-butonu";
+import { HizliEkle } from "./hizli-ekle";
 
-export const metadata = { title: "Panel · mesailerim" };
+export const metadata = { title: "Kayıtlar · mesailerim" };
 
-async function Icerik() {
+type Kayit = Awaited<ReturnType<typeof kayitlariGetir>>[number];
+
+function gunlereAyir(kayitlar: Kayit[]) {
+  const gunler = new Map<string, Kayit[]>();
+  for (const k of kayitlar) {
+    gunler.set(k.workDate, [...(gunler.get(k.workDate) ?? []), k]);
+  }
+  return [...gunler.entries()];
+}
+
+async function Icerik({ searchParams }: PageProps<"/panel">) {
   const session = await getSession();
   if (!session) redirect("/giris");
+  const userId = session.user.id;
+
+  const { ay: ayParam } = await searchParams;
+  const buAy = bugun().slice(0, 7);
+  const ay = typeof ayParam === "string" && ayAraligi(ayParam) ? ayParam : buAy;
+  const { ilk, son } = ayAraligi(ay)!;
+
+  const [kayitlar, sablonlar] = await Promise.all([
+    kayitlariGetir(userId, ilk, son),
+    sablonlariGetir(userId),
+  ]);
 
   return (
     <>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        {session.user.displayUsername ?? session.user.username} olarak giriş
-        yaptın.
-      </p>
-      <p className="rounded-xl bg-zinc-100 p-4 dark:bg-zinc-900">
-        Mesai girişi çok yakında burada olacak.
-      </p>
-      <CikisButonu />
+      {sablonlar.length > 0 ? (
+        <AyrilincaSifirla>
+          <HizliEkle
+            sablonlar={sablonlar.map((s) => ({
+              id: s.id,
+              ad: s.name,
+              saatler: `${saatYaz(s.startMinute)}–${saatYaz(s.endMinute)}`,
+            }))}
+          />
+        </AyrilincaSifirla>
+      ) : (
+        <p className="text-zinc-600 dark:text-zinc-400">
+          Sık çalıştığın vardiyaları{" "}
+          <Link
+            href="/panel/sablonlar"
+            className="font-medium underline underline-offset-4"
+          >
+            şablon olarak ekle
+          </Link>
+          , buradan tek dokunuşla kaydet.
+        </p>
+      )}
+
+      <Link
+        href={
+          ay === buAy ? "/panel/kayit/yeni" : `/panel/kayit/yeni?tarih=${ilk}`
+        }
+        className="flex h-14 items-center justify-center rounded-xl bg-zinc-900 text-lg font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900"
+      >
+        + Yeni kayıt
+      </Link>
+
+      <nav aria-label="Ay seçimi" className="flex items-center justify-between">
+        <Link
+          href={`/panel?ay=${ayKaydir(ay, -1)}`}
+          aria-label="Önceki ay"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-2xl"
+        >
+          ‹
+        </Link>
+        <h2 className="text-xl font-semibold">{ayYaz(ay)}</h2>
+        <Link
+          href={`/panel?ay=${ayKaydir(ay, 1)}`}
+          aria-label="Sonraki ay"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-2xl"
+        >
+          ›
+        </Link>
+      </nav>
+
+      {kayitlar.length === 0 ? (
+        <p className="rounded-xl bg-zinc-100 p-4 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+          Bu ay için kayıt yok.
+        </p>
+      ) : (
+        <ol className="flex flex-col gap-4">
+          {gunlereAyir(kayitlar).map(([tarih, gunKayitlari]) => (
+            <li key={tarih} className="flex flex-col gap-1.5">
+              <h3 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                {tarihYaz(tarih)}
+              </h3>
+              <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+                {gunKayitlari.map((k) => (
+                  <li key={k.id}>
+                    <Link
+                      href={`/panel/kayit/${k.id}`}
+                      className="flex min-h-16 items-center justify-between gap-3 px-4 py-3"
+                    >
+                      <span className="flex min-w-0 flex-col">
+                        <span className="text-lg font-medium tabular-nums">
+                          {saatYaz(k.startMinute)}–{saatYaz(k.endMinute)}
+                          {geceyeTasar(k) && (
+                            <span className="text-sm font-normal"> (+1)</span>
+                          )}
+                        </span>
+                        <span className="truncate text-sm text-zinc-600 dark:text-zinc-400">
+                          {[
+                            k.breakMinutes > 0 && `mola ${k.breakMinutes} dk`,
+                            k.note,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-medium tabular-nums">
+                        {sureYaz(netDakika(k))}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+        <span className="text-zinc-600 dark:text-zinc-400">
+          {session.user.displayUsername ?? session.user.username}
+        </span>
+        <CikisButonu />
+      </div>
     </>
   );
 }
 
-export default function PanelSayfasi() {
+export default function PanelSayfasi(props: PageProps<"/panel">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 py-6">
       <h1 className="text-2xl font-semibold tracking-tight">mesailerim</h1>
       <Suspense>
-        <Icerik />
+        <Icerik {...props} />
       </Suspense>
     </main>
   );
