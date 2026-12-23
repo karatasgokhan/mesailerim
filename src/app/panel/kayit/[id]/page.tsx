@@ -3,11 +3,11 @@ import { AyrilincaSifirla } from "@/components/ayrilinca-sifirla";
 import { notFound } from "next/navigation";
 import { SilButonu } from "@/components/sil-butonu";
 import { UstBaslik } from "@/components/ust-baslik";
-import { saatYaz } from "@/lib/mesai";
+import { bugun, dakikadanSaat } from "@/lib/mesai";
 import { kayitSil } from "@/lib/mesai-islemleri";
-import { kayitGetir, sablonOzetleri } from "@/lib/mesai-sorgular";
+import { kayitGetir } from "@/lib/mesai-sorgular";
 import { oturumluKullanici } from "@/lib/session";
-import { KayitFormu } from "../kayit-formu";
+import { MesaiFormu } from "../../mesai-formu";
 
 export const metadata = { title: "Kaydı düzenle · mesailerim" };
 
@@ -20,16 +20,11 @@ async function Icerik({ params }: PageProps<"/panel/kayit/[id]">) {
   return (
     <>
       <AyrilincaSifirla>
-        <KayitFormu
+        <MesaiFormu
           id={kayit.id}
-          baslangicDegerleri={{
-            tarih: kayit.workDate,
-            baslangic: saatYaz(kayit.startMinute),
-            bitis: saatYaz(kayit.endMinute),
-            mola: String(kayit.breakMinutes),
-            not: kayit.note ?? "",
-          }}
-          sablonlar={await sablonOzetleri(userId)}
+          bugun={bugun()}
+          ilkTarih={kayit.workDate}
+          ilkSaat={dakikadanSaat(kayit.minutes)}
         />
       </AyrilincaSifirla>
       <SilButonu

@@ -7,7 +7,7 @@ export const metadata = { title: "Aydınlatma metni · mesailerim" };
 const VERI_SORUMLUSU = "[Veri sorumlusunun adı soyadı]";
 const ILETISIM = "[başvuru için iletişim adresi]";
 const SUNUCU_KONUMU = "[sunucunun bulunduğu ülke]";
-const GUNCELLEME = "18 Aralık 2026";
+const GUNCELLEME = "23 Aralık 2026";
 
 function Bolum({
   baslik,
@@ -55,12 +55,7 @@ export default function AydinlatmaSayfasi() {
             saklanır; kimse göremez.
           </li>
           <li>
-            <strong>Mesai bilgileri:</strong> girdiğin tarih, başlangıç ve bitiş
-            saatleri, mola süreleri, notlar ve vardiya şablonları.
-          </li>
-          <li>
-            <strong>Ayarlar:</strong> haftalık çalışma süresi, çarpanlar, hafta
-            tatili günü ve girersen saat ücretin.
+            <strong>Mesai bilgileri:</strong> girdiğin tarih ve çalışma süresi.
           </li>
           <li>
             <strong>Oturum bilgisi:</strong> giriş yaptığını hatırlamak için
@@ -72,17 +67,15 @@ export default function AydinlatmaSayfasi() {
           Ad soyad, e-posta, telefon, T.C. kimlik numarası, işveren bilgisi ya
           da konum istemiyoruz. IP adresin ve tarayıcı bilgin oturum
           kayıtlarında saklanmaz; aşırı deneme saldırılarını önlemek için
-          yalnızca kısa süreli olarak sunucu belleğinde tutulur. Notlar alanına
-          sağlık bilgisi gibi özel nitelikli veri yazmamanı rica ederiz.
+          yalnızca kısa süreli olarak sunucu belleğinde tutulur.
         </p>
       </Bolum>
 
       <Bolum baslik="3. İşleme amaçları ve hukuki sebepler">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Hesabını oluşturmak, mesai kayıtlarını saklamak ve fazla mesai
-            hesabını yapmak: hizmet sözleşmesinin kurulması ve ifası (KVKK m.
-            5/2-c).
+            Hesabını oluşturmak, mesai kayıtlarını saklamak ve toplamlarını
+            göstermek: hizmet sözleşmesinin kurulması ve ifası (KVKK m. 5/2-c).
           </li>
           <li>
             Hesabını ve hizmeti kötüye kullanıma karşı korumak: meşru

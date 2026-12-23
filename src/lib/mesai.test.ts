@@ -1,78 +1,73 @@
 import { describe, expect, it } from "vitest";
 import {
-  ayAraligi,
-  ayKaydir,
   bugun,
-  geceyeTasar,
-  netDakika,
-  saatCoz,
-  saatYaz,
+  dakikadanSaat,
+  donem,
+  donemKaydir,
+  donemYaz,
+  saattenDakika,
   sureYaz,
   tarihHatasi,
   tarihYaz,
-  vardiyaDogrula,
 } from "./mesai";
 
-describe("saatCoz / saatYaz", () => {
-  it("geçerli saatleri çözer", () => {
-    expect(saatCoz("08:30")).toBe(510);
-    expect(saatCoz("0:05")).toBe(5);
-    expect(saatCoz("23:59")).toBe(1439);
+describe("süre", () => {
+  it("saati dakikaya çevirir", () => {
+    expect(saattenDakika("8")).toBe(480);
+    expect(saattenDakika("8,5")).toBe(510);
+    expect(saattenDakika(" 7.25 ")).toBe(435);
+    expect(saattenDakika("24")).toBe(1440);
   });
   it("geçersizleri reddeder", () => {
-    expect(saatCoz("24:00")).toBeNull();
-    expect(saatCoz("12:60")).toBeNull();
-    expect(saatCoz("")).toBeNull();
-    expect(saatCoz("8.30")).toBeNull();
-  });
-  it("yazar", () => {
-    expect(saatYaz(510)).toBe("08:30");
-    expect(saatYaz(0)).toBe("00:00");
-  });
-});
-
-describe("vardiyaDogrula", () => {
-  const dogrula = (baslangic: string, bitis: string, mola = "0") =>
-    vardiyaDogrula({ baslangic, bitis, mola });
-
-  it("gündüz vardiyası", () => {
-    const s = dogrula("08:00", "17:00", "60");
-    expect(s).toEqual({
-      vardiya: { startMinute: 480, endMinute: 1020, breakMinutes: 60 },
-    });
-    if ("vardiya" in s) {
-      expect(netDakika(s.vardiya)).toBe(480);
-      expect(geceyeTasar(s.vardiya)).toBe(false);
+    for (const m of ["", "0", "-1", "24,5", "abc", "8:30", "1,2,3"]) {
+      expect(saattenDakika(m)).toBeNull();
     }
   });
-
-  it("gece vardiyası ertesi güne taşar", () => {
-    const s = dogrula("22:00", "06:00", "30");
-    expect("vardiya" in s && netDakika(s.vardiya)).toBe(450);
-    expect("vardiya" in s && geceyeTasar(s.vardiya)).toBe(true);
+  it("her dakika düzenleme formunda kayıpsız gidip gelir", () => {
+    for (let d = 1; d <= 1440; d++) {
+      expect(saattenDakika(dakikadanSaat(d))).toBe(d);
+    }
   });
-
-  it("boş mola sıfır sayılır", () => {
-    const s = dogrula("09:00", "10:00", " ");
-    expect("vardiya" in s && s.vardiya.breakMinutes).toBe(0);
-  });
-
-  it("hataları yakalar", () => {
-    expect(dogrula("", "17:00")).toHaveProperty("hata");
-    expect(dogrula("08:00", "")).toHaveProperty("hata");
-    expect(dogrula("08:00", "08:00")).toHaveProperty("hata");
-    expect(dogrula("08:00", "09:00", "60")).toHaveProperty("hata");
-    expect(dogrula("08:00", "17:00", "-5")).toHaveProperty("hata");
-    expect(dogrula("08:00", "17:00", "1.5")).toHaveProperty("hata");
-    expect(dogrula("00:00", "23:59", "601")).toHaveProperty("hata");
-  });
-});
-
-describe("sureYaz", () => {
-  it("biçimler", () => {
+  it("yazar", () => {
+    expect(dakikadanSaat(510)).toBe("8,5");
     expect(sureYaz(510)).toBe("8 sa 30 dk");
     expect(sureYaz(480)).toBe("8 sa");
     expect(sureYaz(45)).toBe("45 dk");
+    expect(sureYaz(0)).toBe("0 sa");
+  });
+});
+
+describe("dönemler", () => {
+  it("sınırlar", () => {
+    expect(donem("gun", "2026-12-23")).toEqual({
+      ilk: "2026-12-23",
+      son: "2026-12-23",
+    });
+    // Pazar, pazartesi başlayan haftanın son günüdür.
+    expect(donem("hafta", "2026-12-27")).toEqual({
+      ilk: "2026-12-21",
+      son: "2026-12-27",
+    });
+    expect(donem("hafta", "2027-01-01")).toEqual({
+      ilk: "2026-12-28",
+      son: "2027-01-03",
+    });
+    expect(donem("ay", "2026-02-10")).toEqual({
+      ilk: "2026-02-01",
+      son: "2026-02-28",
+    });
+    expect(donem("ay", "2026-12-31").son).toBe("2026-12-31");
+  });
+  it("kaydırma", () => {
+    expect(donemKaydir("ay", "2026-12-31", 1)).toBe("2027-01-01");
+    expect(donemKaydir("ay", "2026-03-31", -1)).toBe("2026-02-01");
+    expect(donemKaydir("hafta", "2026-12-23", -1)).toBe("2026-12-16");
+    expect(donemKaydir("gun", "2026-12-31", 1)).toBe("2027-01-01");
+  });
+  it("Türkçe yazar", () => {
+    expect(donemYaz("gun", "2026-12-23")).toBe("23 Aralık Çarşamba");
+    expect(donemYaz("ay", "2026-12-23")).toBe("Aralık 2026");
+    expect(donemYaz("hafta", "2026-12-23")).toMatch(/^21\s?–\s?27 Aralık$/);
   });
 });
 
@@ -93,19 +88,5 @@ describe("tarihler", () => {
 
   it("Türkçe yazar", () => {
     expect(tarihYaz("2026-12-18")).toBe("18 Aralık Cuma");
-  });
-
-  it("ay aralığı ve kaydırma", () => {
-    expect(ayAraligi("2026-02")).toEqual({
-      ilk: "2026-02-01",
-      son: "2026-02-28",
-    });
-    expect(ayAraligi("2026-12")).toEqual({
-      ilk: "2026-12-01",
-      son: "2026-12-31",
-    });
-    expect(ayAraligi("2026-13")).toBeNull();
-    expect(ayKaydir("2026-12", 1)).toBe("2027-01");
-    expect(ayKaydir("2026-01", -1)).toBe("2025-12");
   });
 });

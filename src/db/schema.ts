@@ -8,8 +8,6 @@ import {
   uuid,
   date,
   smallint,
-  varchar,
-  numeric,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
@@ -106,9 +104,6 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }));
 
-// Saatler gün başından itibaren dakika olarak tutulur (0-1439).
-// Bitiş başlangıçtan küçük ya da eşitse vardiya ertesi güne taşar.
-
 export const entries = pgTable(
   "entries",
   {
@@ -117,10 +112,8 @@ export const entries = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     workDate: date("work_date", { mode: "string" }).notNull(),
-    startMinute: smallint("start_minute").notNull(),
-    endMinute: smallint("end_minute").notNull(),
-    breakMinutes: smallint("break_minutes").default(0).notNull(),
-    note: varchar("note", { length: 200 }),
+    /** Çalışılan süre, dakika. */
+    minutes: smallint("minutes").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -129,54 +122,3 @@ export const entries = pgTable(
   },
   (table) => [index("entries_user_date_idx").on(table.userId, table.workDate)],
 );
-
-export const shiftTemplates = pgTable(
-  "shift_templates",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    name: varchar("name", { length: 40 }).notNull(),
-    startMinute: smallint("start_minute").notNull(),
-    endMinute: smallint("end_minute").notNull(),
-    breakMinutes: smallint("break_minutes").default(0).notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [index("shift_templates_user_idx").on(table.userId)],
-);
-
-// Kullanıcının hesap ayarları. Satır yoksa varsayılanlar kullanılır.
-export const settings = pgTable("settings", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  weeklyThresholdMinutes: smallint("weekly_threshold_minutes").notNull(),
-  overtimeMultiplier: numeric("overtime_multiplier", {
-    precision: 4,
-    scale: 2,
-    mode: "number",
-  }).notNull(),
-  weeklyRestMultiplier: numeric("weekly_rest_multiplier", {
-    precision: 4,
-    scale: 2,
-    mode: "number",
-  }).notNull(),
-  holidayMultiplier: numeric("holiday_multiplier", {
-    precision: 4,
-    scale: 2,
-    mode: "number",
-  }).notNull(),
-  /** 0 = pazar … 6 = cumartesi */
-  weeklyRestDay: smallint("weekly_rest_day").notNull(),
-  /** Brüt saat ücreti (TL); boşsa kazanç gösterilmez. */
-  hourlyWage: numeric("hourly_wage", {
-    precision: 10,
-    scale: 2,
-    mode: "number",
-  }),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull(),
-});

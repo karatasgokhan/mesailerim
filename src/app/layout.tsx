@@ -11,7 +11,7 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "mesailerim",
-  description: "Mesai saatlerini gir, fazla mesaini takip et.",
+  description: "Mesai saatini gir; gün, hafta ve ay toplamını gör.",
   appleWebApp: {
     capable: true,
     title: "mesailerim",
