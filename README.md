@@ -1,6 +1,6 @@
 # mesailerim
 
-Mavi yakalı çalışanların mesai saatlerini girip fazla mesailerini takip ettiği web uygulaması.
+Mavi yakalı çalışanların mesai saatlerini girip günlük, haftalık ve aylık toplamını gördüğü web uygulaması.
 
 ## Geliştirme
 

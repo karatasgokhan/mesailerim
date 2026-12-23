@@ -1,9 +1,4 @@
-// Mesai kayıtları için saf yardımcılar. Saatler gün başından dakika olarak tutulur.
-
-export const GUN_DAKIKA = 24 * 60;
-export const EN_UZUN_MOLA = 600;
-export const NOT_EN_UZUN = 200;
-export const SABLON_ADI_EN_UZUN = 40;
+// Mesai kayıtları için saf yardımcılar. Süreler dakika olarak tutulur.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -11,75 +6,25 @@ export function uuidMi(metin: string): boolean {
   return UUID.test(metin);
 }
 
-export type Vardiya = {
-  startMinute: number;
-  endMinute: number;
-  breakMinutes: number;
-};
-
-/** "08:30" → 510. Geçersizse null. */
-export function saatCoz(metin: string): number | null {
-  const eslesme = /^(\d{1,2}):(\d{2})$/.exec(metin.trim());
-  if (!eslesme) return null;
-  const saat = Number(eslesme[1]);
-  const dakika = Number(eslesme[2]);
-  if (saat > 23 || dakika > 59) return null;
-  return saat * 60 + dakika;
+/** "8", "8,5" ya da "8.5" (saat) → dakika. 0-24 saat dışında ya da geçersizse null. */
+export function saattenDakika(metin: string): number | null {
+  const temiz = metin.trim().replace(",", ".");
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(temiz)) return null;
+  const dakika = Math.round(Number(temiz) * 60);
+  return dakika > 0 && dakika <= 24 * 60 ? dakika : null;
 }
 
-/** 510 → "08:30" */
-export function saatYaz(dakika: number): string {
-  const s = Math.floor(dakika / 60);
-  const d = dakika % 60;
-  return `${String(s).padStart(2, "0")}:${String(d).padStart(2, "0")}`;
+/** 510 → "8,5" */
+export function dakikadanSaat(dakika: number): string {
+  return String(Number((dakika / 60).toFixed(2))).replace(".", ",");
 }
 
-/** Başlangıçtan bitişe geçen süre; bitiş daha küçükse ertesi güne taşar. */
-export function aralikDakika(baslangic: number, bitis: number): number {
-  return (bitis - baslangic + GUN_DAKIKA) % GUN_DAKIKA;
-}
-
-export function geceyeTasar(v: Pick<Vardiya, "startMinute" | "endMinute">) {
-  return v.endMinute <= v.startMinute;
-}
-
-export function netDakika(v: Vardiya): number {
-  return aralikDakika(v.startMinute, v.endMinute) - v.breakMinutes;
-}
-
-/** 510 → "8 sa 30 dk", 480 → "8 sa", 45 → "45 dk" */
+/** 510 → "8 sa 30 dk", 480 → "8 sa", 45 → "45 dk", 0 → "0 sa" */
 export function sureYaz(dakika: number): string {
   const s = Math.floor(dakika / 60);
   const d = dakika % 60;
-  if (s === 0) return `${d} dk`;
+  if (s === 0 && d > 0) return `${d} dk`;
   return d === 0 ? `${s} sa` : `${s} sa ${d} dk`;
-}
-
-export function vardiyaDogrula(girdi: {
-  baslangic: string;
-  bitis: string;
-  mola: string;
-}): { hata: string } | { vardiya: Vardiya } {
-  const startMinute = saatCoz(girdi.baslangic);
-  const endMinute = saatCoz(girdi.bitis);
-  if (startMinute === null) return { hata: "Başlangıç saatini gir." };
-  if (endMinute === null) return { hata: "Bitiş saatini gir." };
-  if (startMinute === endMinute) {
-    return { hata: "Başlangıç ve bitiş saati aynı olamaz." };
-  }
-
-  const molaMetni = girdi.mola.trim() || "0";
-  if (!/^\d+$/.test(molaMetni)) {
-    return { hata: "Molayı dakika olarak, tam sayı gir." };
-  }
-  const breakMinutes = Number(molaMetni);
-  if (breakMinutes > EN_UZUN_MOLA) {
-    return { hata: `Mola en fazla ${EN_UZUN_MOLA} dakika olabilir.` };
-  }
-  if (breakMinutes >= aralikDakika(startMinute, endMinute)) {
-    return { hata: "Mola, çalışma süresinden kısa olmalı." };
-  }
-  return { vardiya: { startMinute, endMinute, breakMinutes } };
 }
 
 /** Europe/Istanbul saatine göre bugünün tarihi: "2026-12-18" */
@@ -125,30 +70,50 @@ export function tarihYaz(tarih: string): string {
   }).format(tarihNesnesi(tarih)!);
 }
 
-/** "2026-12" → ilk ve son gün; geçersizse null. */
-export function ayAraligi(ay: string): { ilk: string; son: string } | null {
-  const ilk = `${ay}-01`;
-  if (!/^\d{4}-\d{2}$/.test(ay) || !tarihNesnesi(ilk)) return null;
-  return { ilk, son: gunEkle(ayKaydir(ay, 1) + "-01", -1) };
+export type Gorunum = "gun" | "hafta" | "ay";
+
+export function gorunumCoz(deger: unknown): Gorunum {
+  return deger === "gun" || deger === "hafta" ? deger : "ay";
 }
 
-/** "2026-12", 1 → "2027-01" */
-export function ayKaydir(ay: string, fark: number): string {
-  const [yil, a] = ay.split("-").map(Number);
-  const toplam = yil * 12 + (a - 1) + fark;
-  return `${Math.floor(toplam / 12)}-${String((toplam % 12) + 1).padStart(2, "0")}`;
+function ayBasi(tarih: string, fark = 0): string {
+  const d = tarihNesnesi(tarih)!;
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + fark);
+  return d.toISOString().slice(0, 10);
 }
 
-/** "2026-12" → "Aralık 2026" */
-export function ayYaz(ay: string): string {
+/** Tarihin içinde bulunduğu günün, haftanın (pazartesi başlar) ya da ayın sınırları. */
+export function donem(gorunum: Gorunum, tarih: string) {
+  if (gorunum === "gun") return { ilk: tarih, son: tarih };
+  if (gorunum === "hafta") {
+    const gun = (tarihNesnesi(tarih)!.getUTCDay() + 6) % 7;
+    const ilk = gunEkle(tarih, -gun);
+    return { ilk, son: gunEkle(ilk, 6) };
+  }
+  return { ilk: ayBasi(tarih), son: gunEkle(ayBasi(tarih, 1), -1) };
+}
+
+/** Önceki (-1) ya da sonraki (1) dönemden bir tarih. */
+export function donemKaydir(gorunum: Gorunum, tarih: string, yon: 1 | -1) {
+  if (gorunum === "ay") return ayBasi(tarih, yon);
+  return gunEkle(tarih, gorunum === "hafta" ? 7 * yon : yon);
+}
+
+/** "23 Aralık Çarşamba", "21–27 Aralık" ya da "Aralık 2026" */
+export function donemYaz(gorunum: Gorunum, tarih: string): string {
+  if (gorunum === "gun") return tarihYaz(tarih);
+  const { ilk, son } = donem(gorunum, tarih);
+  if (gorunum === "hafta") {
+    return new Intl.DateTimeFormat("tr-TR", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "long",
+    }).formatRange(tarihNesnesi(ilk)!, tarihNesnesi(son)!);
+  }
   return new Intl.DateTimeFormat("tr-TR", {
     timeZone: "UTC",
     month: "long",
     year: "numeric",
-  }).format(tarihNesnesi(`${ay}-01`)!);
-}
-
-export function notTemizle(metin: string): string | null {
-  const temiz = metin.trim().slice(0, NOT_EN_UZUN);
-  return temiz === "" ? null : temiz;
+  }).format(tarihNesnesi(ilk)!);
 }

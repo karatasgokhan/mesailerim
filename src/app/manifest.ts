@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "mesailerim",
     short_name: "mesailerim",
-    description: "Mesai saatlerini gir, fazla mesaini takip et.",
+    description: "Mesai saatini gir; gün, hafta ve ay toplamını gör.",
     lang: "tr",
     start_url: "/panel",
     scope: "/",

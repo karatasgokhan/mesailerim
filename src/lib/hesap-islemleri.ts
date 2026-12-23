@@ -165,8 +165,8 @@ export async function hesabiSil(
     }));
   if (!dogru) return { hata: "Parola hatalı." };
 
-  // Önce çerezi temizle, sonra kullanıcıyı sil; oturum, hesap, kayıtlar,
-  // şablonlar ve ayarlar veritabanında zincirleme silinir.
+  // Önce çerezi temizle, sonra kullanıcıyı sil; oturum, hesap ve
+  // kayıtlar veritabanında zincirleme silinir.
   await auth.api.signOut({ headers: h });
   await db.delete(user).where(eq(user.id, userId));
   redirect("/hesap-silindi");
