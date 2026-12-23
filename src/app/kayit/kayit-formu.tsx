@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { kayitOl } from "@/lib/hesap-islemleri";
 import { KurtarmaKoduKarti } from "@/components/kurtarma-kodu-karti";
 import { ParolaAlani } from "@/components/parola-alani";
@@ -55,14 +54,7 @@ export function KayitFormu() {
       </AnaButon>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         E-posta ya da telefon istemiyoruz. Parolanı unutursan hesabına, kayıttan
-        sonra göstereceğimiz kurtarma koduyla dönebilirsin. Hesap oluşturarak{" "}
-        <Link
-          href="/aydinlatma"
-          className="font-medium underline underline-offset-4"
-        >
-          aydınlatma metnini
-        </Link>{" "}
-        okuduğunu kabul edersin.
+        sonra göstereceğimiz kurtarma koduyla dönebilirsin.
       </p>
       <MetinLink href="/giris">Zaten hesabın var mı? Giriş yap</MetinLink>
     </form>

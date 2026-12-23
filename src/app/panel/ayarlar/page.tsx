@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TemaSecici } from "@/components/tema-secici";
-import { MetinLink } from "@/components/ui";
 import { UstBaslik } from "@/components/ust-baslik";
 import { getSession } from "@/lib/session";
 import { CikisButonu } from "../cikis-butonu";
@@ -28,9 +27,6 @@ async function Icerik() {
           </span>
           <CikisButonu />
         </div>
-        <MetinLink href="/aydinlatma">
-          Kişisel verilerin (aydınlatma metni)
-        </MetinLink>
         <Link
           href="/panel/ayarlar/hesabi-sil"
           className="py-2 font-medium text-red-700 underline underline-offset-4 dark:text-red-400"

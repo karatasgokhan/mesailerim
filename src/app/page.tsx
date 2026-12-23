@@ -19,12 +19,6 @@ export default function Home() {
       >
         Giriş yap
       </Link>
-      <Link
-        href="/aydinlatma"
-        className="py-2 text-center text-sm text-zinc-600 underline underline-offset-4 dark:text-zinc-400"
-      >
-        Kişisel verilerin korunması
-      </Link>
     </main>
   );
 }
