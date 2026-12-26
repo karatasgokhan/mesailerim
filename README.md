@@ -2,6 +2,8 @@
 
 Mavi yakalı çalışanların mesai saatlerini girip günlük, haftalık ve aylık toplamını gördüğü web uygulaması.
 
+Demo: https://mesailerim.gokhankaratas.com
+
 ## Geliştirme
 
 ```bash
@@ -29,13 +31,11 @@ Kullanıcı adı + parola. E-posta ya da telefon toplanmaz. Kayıtta kullanıcı
 
 ## Ortam değişkenleri (yayın)
 
-| Değişken             | Açıklama                                                               |
-| -------------------- | ---------------------------------------------------------------------- |
-| `DATABASE_URL`       | Uygulamaya ait PostgreSQL veritabanı ve kullanıcısı                    |
-| `BETTER_AUTH_SECRET` | Oturum imzalama anahtarı (en az 32 karakter)                           |
-| `BETTER_AUTH_URL`    | `https://mesailerim.gokhankaratas.com`                                 |
-| `RESEND_API_KEY`     | Giriş e-postaları için Resend anahtarı                                 |
-| `EMAIL_FROM`         | Gönderen adresi, ör. `mesailerim <giris@mesailerim.gokhankaratas.com>` |
+| Değişken             | Açıklama                                            |
+| -------------------- | --------------------------------------------------- |
+| `DATABASE_URL`       | Uygulamaya ait PostgreSQL veritabanı ve kullanıcısı |
+| `BETTER_AUTH_SECRET` | Oturum imzalama anahtarı (en az 32 karakter)        |
+| `BETTER_AUTH_URL`    | `https://mesailerim.gokhankaratas.com`              |
 
 ## Kontroller
 
@@ -55,4 +55,4 @@ Coolify, depodaki `Dockerfile` ile imajı oluşturur. Container 3000 portunu din
 
 `main` dalına doğrudan push yapılmaz; her değişiklik bir PR ile gelir ve CI geçmeden birleştirilmez.
 
-Gizli depoda GitHub dal koruması ücretsiz planda açık olmadığı için bu kural yerelde uygulanır: `pnpm install`, `.githooks/pre-push` hook'unu etkinleştirir ve bu hook `main`'e push'u reddeder.
+Bu kural yerelde uygulanır: `pnpm install`, `.githooks/pre-push` hook'unu etkinleştirir ve bu hook `main`'e push'u reddeder.
