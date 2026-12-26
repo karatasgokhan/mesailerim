@@ -2,6 +2,8 @@
 
 Mavi yakalı çalışanların mesai saatlerini girip günlük, haftalık ve aylık toplamını gördüğü web uygulaması.
 
+Demo: https://mesailerim.gokhankaratas.com
+
 ## Geliştirme
 
 ```bash
